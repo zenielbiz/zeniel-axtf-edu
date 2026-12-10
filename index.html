@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>제니엘 사내 교육</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Pretendard, -apple-system, "Malgun Gothic", sans-serif; color: #1a1f2e; background: #f3f5f8; }
+  button { font-family: inherit; cursor: pointer; }
+
+  /* ── 비밀번호 화면 ── */
+  #gate { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 30% 20%, #1c2c52, #0b1530 70%); }
+  .gate-card { width: min(520px, 92vw); background: #fff; border-radius: 24px; padding: 40px 38px 30px; text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+  .brand { display: inline-flex; gap: 8px; align-items: center; font-weight: 700; color: #2f6fe0; }
+  .brand b { background: #2f6fe0; color: #fff; padding: 3px 10px; border-radius: 8px; font-size: 14px; letter-spacing: .5px; }
+  .gate-card h1 { font-size: 23px; margin: 16px 0 8px; }
+  .gate-card p { margin: 4px 0; color: #4b5468; font-size: 15px; }
+  .pw { display: flex; align-items: center; margin-top: 26px; border: 1px solid #d5dae3; border-radius: 14px; padding: 0 16px; }
+  .pw input { flex: 1; border: 0; outline: 0; font-size: 17px; padding: 17px 4px; font-family: inherit; }
+  .pw button { border: 0; background: none; color: #4b5468; font-weight: 600; }
+  .err { min-height: 22px; margin: 10px 0 6px; color: #d6334a; font-size: 14px; }
+  .btn-main { width: 100%; border: 0; border-radius: 12px; padding: 17px; background: #2f6fe0; color: #fff; font-size: 17px; font-weight: 700; }
+  .btn-main:disabled { opacity: .6; }
+  .gate-foot { border-top: 1px solid #e6e9ef; margin-top: 22px; padding-top: 16px; font-size: 13px; color: #8a93a6; line-height: 1.7; }
+
+  /* ── 본문 ── */
+  #app { display: none; }
+  header { background: #fff; border-bottom: 1px solid #e3e7ee; padding: 18px 28px; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+  header h1 { margin: 0; font-size: 20px; }
+  header span { color: #6b7488; font-size: 14px; }
+  main { max-width: 1600px; margin: 0 auto; padding: 26px 24px 40px; }
+  .notice { background: #fff8db; border: 1px solid #f1df9a; color: #5c4a00; border-radius: 12px; padding: 11px 16px; font-size: 14px; margin-bottom: 18px; }
+  #wrap { display: grid; grid-template-columns: 1fr 400px; align-items: start; background: #fff; border-radius: 18px; overflow: hidden;
+    box-shadow: 0 6px 24px rgba(20,30,60,.08); }
+  #wrap:fullscreen { border-radius: 0; height: 100vh; align-items: stretch; }
+  #wrap:fullscreen .left { height: 100vh; }
+  #wrap:fullscreen .right { height: 100vh !important; }
+  .left { background: #0f1422; display: flex; flex-direction: column; min-width: 0; }
+  .screen { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; }
+  #wrap:fullscreen .screen { aspect-ratio: auto; flex: 1; }
+  #player, .screen iframe { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .ready-msg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #c9d1e3; font-size: 18px; }
+  .ready-msg[hidden] { display: none; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 16px; background: #161c2c; }
+  .bar button { border: 0; border-radius: 9px; padding: 8px 13px; background: #2a3348; color: #e8ecf5; font-size: 14px; font-weight: 600; }
+  .bar button.on { background: #2f6fe0; color: #fff; }
+  .bar .label { color: #8a93a6; font-size: 13px; margin: 0 2px 0 8px; }
+  .bar .gap { width: 10px; }
+
+  .right { display: flex; flex-direction: column; min-height: 0; border-left: 1px solid #e6e9ef; }
+  .right h2 { margin: 0; padding: 18px 22px; font-size: 18px; border-bottom: 1px solid #e6e9ef; }
+  .list { overflow-y: auto; flex: 1; }
+  .group > .g-head { display: flex; justify-content: space-between; align-items: center; width: 100%; border: 0; background: #fff;
+    padding: 14px 22px; font-size: 15px; font-weight: 700; color: #1a1f2e; border-bottom: 1px solid #f0f2f6; }
+  .g-head .cnt { background: #eef1f6; color: #5a6378; font-size: 12px; padding: 2px 9px; border-radius: 10px; font-weight: 600; }
+  .g-head .arrow { display: inline-block; width: 16px; color: #2f6fe0; transition: transform .15s; }
+  .group.closed .arrow { transform: rotate(-90deg); }
+  .group.closed .items { display: none; }
+  .ch { display: grid; grid-template-columns: 64px 1fr; gap: 4px 12px; width: 100%; text-align: left; border: 0; background: #fff;
+    padding: 12px 22px 12px 30px; border-left: 4px solid transparent; }
+  .ch:hover { background: #f5f8fe; }
+  .ch.now { background: #eaf1fe; border-left-color: #2f6fe0; }
+  .ch .time { color: #2f6fe0; font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; }
+  .ch .title { font-size: 15px; color: #1a1f2e; font-weight: 600; }
+  .ch .desc { grid-column: 2; font-size: 13px; color: #6b7488; line-height: 1.45; }
+
+  /* 영상 카드 목록 (첫 화면) */
+  .pick { color: #5a6378; margin: 6px 0 18px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+  .card { background: #fff; border: 1px solid #e3e7ee; border-radius: 18px; padding: 24px 26px; display: flex; flex-direction: column; gap: 6px; }
+  .card .lb { color: #2f6fe0; font-size: 14px; font-weight: 700; }
+  .card h3 { margin: 6px 0 0; font-size: 19px; line-height: 1.4; }
+  .card .meta { color: #6b7488; font-size: 14px; margin-bottom: 14px; }
+  .card .btn-main { margin-top: auto; padding: 13px; font-size: 16px; }
+  .back { border: 1px solid #d5dae3; background: #fff; border-radius: 10px; padding: 7px 14px; font-size: 14px; font-weight: 600; color: #3a4256; }
+  .vhead { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+  .vhead h2 { margin: 0; font-size: 21px; }
+  .vhead span { color: #6b7488; font-size: 14px; }
+
+  @media (max-width: 980px) {
+    #wrap { grid-template-columns: 1fr; }
+    .right { border-left: 0; border-top: 1px solid #e6e9ef; max-height: 60vh; }
+    main { padding: 14px 10px 30px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 비밀번호 화면: 맞는 비밀번호를 넣어야 암호화된 내용(영상 주소 · 챕터)이 풀린다 -->
+<div id="gate">
+  <form class="gate-card" id="gateForm" autocomplete="off">
+    <div class="brand"><b>ZENIEL</b> 제니엘그룹</div>
+    <h1>사내 교육 자료 인증</h1>
+    <p>이 자료는 제니엘 임직원 전용입니다.</p>
+    <p>사내 비밀번호를 입력하면 내용이 열립니다.</p>
+    <div class="pw">
+      <input id="pw" type="password" placeholder="비밀번호" autofocus>
+      <button type="button" id="pwShow">보기</button>
+    </div>
+    <div class="err" id="err"></div>
+    <button class="btn-main" id="pwBtn" type="submit">확인</button>
+    <div class="gate-foot">본 자료는 임직원 전용이며 외부 공유를 금합니다.</div>
+  </form>
+</div>
+
+<div id="app">
+  <header><h1 id="siteTitle"></h1></header>
+  <main>
+    <!-- 첫 화면: 영상 카드 목록 -->
+    <section id="home">
+      <p class="pick">보실 영상을 선택하세요.</p>
+      <div class="cards" id="cards"></div>
+    </section>
+
+    <!-- 영상 화면: 왼쪽 영상 + 오른쪽 챕터 -->
+    <section id="view" hidden>
+      <div class="vhead"><button class="back" id="back">← 목록</button><h2 id="vTitle"></h2><span id="vSub"></span></div>
+      <div class="notice" id="notice"></div>
+      <div id="wrap">
+        <div class="left">
+          <div class="screen"><div id="player"></div><div class="ready-msg" id="readyMsg" hidden>영상 준비 중입니다.</div></div>
+          <div class="bar">
+            <button data-seek="-10">« 10초</button>
+            <button data-seek="10">10초 »</button>
+            <span class="label">배속</span>
+            <button data-rate="1" class="on">1x</button>
+            <button data-rate="1.25">1.25x</button>
+            <button data-rate="1.5">1.5x</button>
+            <button data-rate="2">2x</button>
+            <span class="gap"></span>
+            <button id="fsVideo">영상 전체화면</button>
+            <button id="fsAll">전체화면(챕터 포함)</button>
+          </div>
+        </div>
+        <div class="right">
+          <h2>챕터</h2>
+          <div class="list" id="list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+// 만들기 스크립트(build.mjs)가 아래 자리에 "비밀번호로 암호화한 내용"을 넣는다
+const PAYLOAD = {"iter":200000,"salt":"Pk5qy14XbzPOWayZwtNU+Q==","iv":"dx/SG9Ws/q6UlnlX","data":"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"};
+
+const $ = (id) => document.getElementById(id);
+const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+
+/** 비밀번호로 내용을 푼다 (PBKDF2 로 키를 만든 뒤 AES-GCM 복호화). 틀리면 오류가 난다 */
+async function unlock(password) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt: b64(PAYLOAD.salt), iterations: PAYLOAD.iter, hash: 'SHA-256' },
+    base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(PAYLOAD.iv) }, key, b64(PAYLOAD.data));
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+
+async function tryOpen(password, remember) {
+  try {
+    const content = await unlock(password);
+    // 같은 창(탭)을 새로고침할 때 다시 묻지 않도록 이 탭에만 기억 (창을 닫으면 지워짐)
+    if (remember) sessionStorage.setItem('edu-pw', password);
+    $('gate').remove();
+    start(content);
+    return true;
+  } catch (e) {
+    sessionStorage.removeItem('edu-pw');
+    return false;
+  }
+}
+
+$('pwShow').onclick = () => {
+  const show = $('pw').type === 'password';
+  $('pw').type = show ? 'text' : 'password';
+  $('pwShow').textContent = show ? '숨기기' : '보기';
+};
+$('gateForm').onsubmit = async (ev) => {
+  ev.preventDefault();
+  $('pwBtn').disabled = true;
+  $('err').textContent = '';
+  const ok = await tryOpen($('pw').value, true);
+  if (!ok) { $('err').textContent = '비밀번호가 맞지 않습니다.'; $('pwBtn').disabled = false; $('pw').select(); }
+};
+
+const fmt = (s) => {
+  const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = Math.floor(s % 60);
+  const p = (n) => String(n).padStart(2, '0');
+  return h ? `${p(h)}:${p(m)}:${p(x)}` : `${p(m)}:${p(x)}`;
+};
+
+let player = null;      // 유튜브 플레이어 (영상 화면을 열 때 만든다)
+let apiReady = null;    // 유튜브 API 를 한 번만 불러오기 위한 약속(Promise)
+let chapters = [];      // 지금 영상의 챕터 [{t, el}]
+let content = null;
+
+/** 내용이 풀리면 카드 목록을 그리고, 주소 끝(#rtm 등)에 영상이 지정돼 있으면 바로 연다 */
+function start(c) {
+  content = c;
+  document.title = c.siteTitle;
+  $('siteTitle').textContent = c.siteTitle;
+  $('app').style.display = 'block';
+  const cards = $('cards');
+  c.videos.forEach((v) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    const n = v.groups.reduce((a, g) => a + g.chapters.length, 0);
+    card.innerHTML = '<div class="lb"></div><h3></h3><div class="meta"></div><button class="btn-main"></button>';
+    card.querySelector('.lb').textContent = v.label;
+    card.querySelector('h3').textContent = v.title;
+    card.querySelector('.meta').textContent = v.videoId ? `챕터 ${n}개 · ${v.subtitle || ''}` : '준비 중입니다';
+    const btn = card.querySelector('button');
+    btn.textContent = v.videoId ? '영상 보기' : '준비 중';
+    // 영상이 아직 없으면 누를 수 없게
+    btn.disabled = !v.videoId;
+    btn.onclick = () => { location.hash = v.key; };
+    cards.append(card);
+  });
+  window.onhashchange = route;
+  route();
+}
+
+/** 주소 끝(#키)에 따라 목록 또는 영상 화면을 보여 준다 (영상별 링크를 따로 공유할 수 있게) */
+function route() {
+  const v = content.videos.find((x) => x.key === location.hash.slice(1) && x.videoId);
+  $('home').hidden = !!v;
+  $('view').hidden = !v;
+  if (!v) { if (player && player.pauseVideo) player.pauseVideo(); return; }
+  openVideo(v);
+}
+
+function openVideo(v) {
+  $('vTitle').textContent = v.title;
+  $('vSub').textContent = v.subtitle || '';
+  $('notice').textContent = v.notice || '';
+  $('notice').hidden = !v.notice;
+
+  // 챕터 목록: 묶음(접고 펼치기) → 챕터(누르면 그 시간으로 이동)
+  const list = $('list');
+  list.innerHTML = '';
+  chapters = [];
+  v.groups.forEach((g) => {
+    const box = document.createElement('div');
+    box.className = 'group';
+    const head = document.createElement('button');
+    head.className = 'g-head';
+    head.innerHTML = '<span><span class="arrow">▾</span> </span><span class="cnt"></span>';
+    head.firstChild.append(g.name);
+    head.querySelector('.cnt').textContent = g.chapters.length + '개';
+    head.onclick = () => box.classList.toggle('closed');
+    const items = document.createElement('div');
+    items.className = 'items';
+    g.chapters.forEach((ch) => {
+      const b = document.createElement('button');
+      b.className = 'ch';
+      b.innerHTML = '<span class="time"></span><span class="title"></span><span class="desc"></span>';
+      b.querySelector('.time').textContent = fmt(ch.t);
+      b.querySelector('.title').textContent = ch.title;
+      b.querySelector('.desc').textContent = ch.desc || '';
+      b.onclick = () => seekTo(ch.t);
+      items.append(b);
+      chapters.push({ t: ch.t, el: b });
+    });
+    box.append(head, items);
+    list.append(box);
+  });
+
+  // 유튜브 API 를 (처음 한 번) 불러온 뒤 플레이어를 만들거나 영상을 바꾼다
+  if (!apiReady) {
+    apiReady = new Promise((ok) => { window.onYouTubeIframeAPIReady = ok; });
+    const s = document.createElement('script');
+    s.src = 'https://www.youtube.com/iframe_api';
+    document.head.append(s);
+    setInterval(markNow, 700);
+  }
+  apiReady.then(() => {
+    if (player && player.cueVideoById) { player.cueVideoById(v.videoId); return; }
+    player = new YT.Player('player', {
+      videoId: v.videoId,
+      playerVars: { rel: 0, playsinline: 1, modestbranding: 1 },
+    });
+  });
+  document.querySelectorAll('[data-rate]').forEach((x) => x.classList.toggle('on', x.dataset.rate === '1'));
+}
+
+$('back').onclick = () => { location.hash = ''; };
+
+// 챕터 칸 높이를 영상 + 버튼 줄 높이에 맞춘다 (챕터가 많으면 칸 안에서 스크롤)
+new ResizeObserver(() => {
+  if (window.innerWidth > 980) document.querySelector('.right').style.height = document.querySelector('.left').offsetHeight + 'px';
+  else document.querySelector('.right').style.height = '';
+}).observe(document.querySelector('.left'));
+
+function seekTo(t) {
+  if (!player || !player.seekTo) return;
+  player.seekTo(t, true);
+  player.playVideo();
+  markNow();
+}
+
+/** 지금 재생 중인 챕터를 파란색으로 표시 */
+function markNow() {
+  if (!player || !player.getCurrentTime) return;
+  const now = player.getCurrentTime();
+  let cur = null;
+  chapters.forEach((ch) => { if (now + 0.5 >= ch.t) cur = ch; });
+  chapters.forEach((ch) => ch.el.classList.toggle('now', ch === cur));
+}
+
+document.querySelectorAll('[data-seek]').forEach((b) => b.onclick = () => {
+  if (player && player.getCurrentTime) seekTo(Math.max(0, player.getCurrentTime() + Number(b.dataset.seek)));
+});
+document.querySelectorAll('[data-rate]').forEach((b) => b.onclick = () => {
+  if (!player || !player.setPlaybackRate) return;
+  player.setPlaybackRate(Number(b.dataset.rate));
+  document.querySelectorAll('[data-rate]').forEach((x) => x.classList.toggle('on', x === b));
+});
+$('fsVideo').onclick = () => document.querySelector('.screen').requestFullscreen();
+$('fsAll').onclick = () => $('wrap').requestFullscreen();
+
+// 같은 탭에서 이미 비밀번호를 넣었으면 바로 연다 (모든 준비가 끝난 맨 끝에서 실행)
+const saved = sessionStorage.getItem('edu-pw');
+if (saved) tryOpen(saved, false);
+</script>
+</body>
+</html>
